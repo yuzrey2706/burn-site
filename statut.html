@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Statut · BURN</title>
+    <meta name="description" content="BURN Launcher · Fortnite OG 25.20 · Chapitre 4 Saison 3." />
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" type="image/jpeg" href="logo-burn.jpg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <header class="top">
+      <a class="brand" href="index.html">
+        <img src="logo-burn.jpg" alt="" />
+        <span>BURN <em>LAUNCHER</em></span>
+      </a>
+      <nav class="top-nav">
+        <a class="" href="index.html">Accueil</a>
+        <a class="" href="boutique.html">Boutique</a>
+        <a class="active" href="statut.html">Statut</a>
+        <a class="" href="classement.html">Classement</a>
+        <a class="" href="aide.html">Aide</a>
+        <a class="" href="communaute.html">Communauté</a>
+        <a href="https://discord.gg/2GgUJQhHjZ" target="_blank" rel="noopener">Discord ↗</a>
+      </nav>
+      <span class="live"><i></i> EN DIRECT</span>
+    </header>
+
+    <main>
+
+      <section class="block" id="status">
+        <div class="section-head">
+          <h2>STATUT DES SERVICES</h2>
+          <span class="muted small">Informations réelles du launcher, en direct</span>
+        </div>
+        <h3 id="global" class="global loading">Connexion au launcher…</h3>
+        <p class="muted" id="global-sub">Récupération des informations…</p>
+        <div class="hero-meta">
+          <span>Version <b id="version">–</b></span>
+          <span>Joueurs en ligne <b id="online">–</b></span>
+          <span>Serveurs publics <b id="servers">–</b></span>
+          <span>Allumé depuis <b id="uptime">–</b></span>
+        </div>
+        <div class="grid" id="services" aria-live="polite"></div>
+      </section>
+      <section class="block">
+        <div class="section-head"><h2>INCIDENTS</h2><span class="muted small">Aucun signalement</span></div>
+        <div class="empty-panel"><h3>Aucun incident en cours</h3><p class="muted">Les problemes connus seront listes ici.</p></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>BURN Launcher · projet fan non officiel, non affilié à Epic Games · 25.20 · Chapitre 4 · Saison 3</span>
+      <span class="muted" id="last-check">Dernière vérification : –</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
