@@ -803,3 +803,52 @@ main {
   color: var(--muted);
   cursor: not-allowed;
 }
+
+/* ------------------------------- cups ------------------------------- */
+.cups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.cup-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+}
+
+.cup-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.cup-body {
+  padding: 16px;
+}
+
+.cup-body h3 {
+  margin: 8px 0 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.cup-meta {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cup-meta li::before {
+  content: '· ';
+  color: var(--accent-2);
+}
