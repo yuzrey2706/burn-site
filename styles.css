@@ -902,3 +902,224 @@ main section:nth-child(4) { animation-delay: 0.24s; }
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ------------------------------ classement ------------------------------- */
+.lb-list {
+  display: grid;
+  gap: 8px;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 44px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+}
+
+.lb-rank {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--accent-2);
+}
+
+.lb-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.lb-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lb-discord {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 2px solid #080808;
+  border-radius: 50%;
+  background: #5865f2;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.lb-info {
+  display: grid;
+  min-width: 0;
+}
+
+.lb-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-credits {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+/* -------------------------------- boutique -------------------------------- */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.catalog-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.catalog-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(154, 188, 239, 0.4);
+}
+
+.catalog-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.catalog-emoji {
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+}
+
+.catalog-body {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 12px;
+}
+
+.catalog-body strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-price {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--accent-2);
+}
+
+@media (max-width: 640px) {
+  .lb-row {
+    grid-template-columns: 32px 36px minmax(0, 1fr);
+  }
+
+  .lb-credits {
+    grid-column: 2 / -1;
+    font-size: 13px;
+  }
+}
+
+/* -------------------- en direct, podium et raretés -------------------- */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.08);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.live-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: livePulse 1.8s infinite;
+}
+
+.live-badge.off {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+.live-badge.off::before {
+  background: #f87171;
+  animation: none;
+}
+
+@keyframes livePulse {
+  70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+.lb-row.top-1 {
+  border-color: rgba(250, 204, 21, 0.45);
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.1), var(--panel) 55%);
+}
+
+.lb-row.top-2 { border-color: rgba(203, 213, 225, 0.35); }
+.lb-row.top-3 { border-color: rgba(251, 146, 60, 0.35); }
+.lb-row.top-1 .lb-rank { color: #facc15; }
+.lb-row.top-2 .lb-rank { color: #cbd5e1; }
+.lb-row.top-3 .lb-rank { color: #fb923c; }
+
+.catalog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.catalog-rarity {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rarity-rare { color: #60a5fa; border-color: rgba(96, 165, 250, 0.45); }
+.rarity-epic { color: #c084fc; border-color: rgba(192, 132, 252, 0.45); }
+.rarity-legendary { color: #fb923c; border-color: rgba(251, 146, 60, 0.45); }
+.rarity-mythic { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
+.rarity-uncommon { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
+.rarity-marvel-series { color: #f87171; border-color: rgba(248, 113, 113, 0.45); }
+.rarity-dc-series, .rarity-gaming-legends-series { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
