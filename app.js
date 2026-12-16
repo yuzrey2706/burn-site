@@ -2,7 +2,29 @@
 
 const el = (id) => document.getElementById(id);
 const REFRESH_MS = 15000;
+const CATALOG_REFRESH_MS = 60000;
+const LAUNCHER_API = 'http://127.0.0.1:3000';
 const DEVICE = new URLSearchParams(location.search).get('device');
+
+// En local, le site est servi par le launcher : /api suffit (même origine).
+// Sur Cloudflare Pages / GitHub Pages, on tente automatiquement le launcher
+// local (port 3000). Une API distante peut être forcée via ?api=https://... ou
+// window.BURN_API dans une balise <script> avant app.js.
+const API_BASE = (() => {
+  const fromQuery = new URLSearchParams(location.search).get('api');
+  const configured = fromQuery || window.BURN_API || '';
+  if (configured) return String(configured).replace(/\/+$/, '');
+  if (['localhost', '127.0.0.1', '::1', ''].includes(location.hostname)) return '';
+  return LAUNCHER_API;
+})();
+
+const IS_LOCAL = API_BASE === '' || API_BASE.includes('127.0.0.1') || API_BASE.includes('localhost');
+
+function apiUrl(path) {
+  return `${API_BASE}${path}`;
+}
+
+// Le catalogue suit la rotation de la boutique : rafraîchi toutes les 60 s.
 
 const STATE_LABEL = { online: 'Opérationnel', offline: 'Hors ligne', dev: 'En développement' };
 
@@ -32,7 +54,7 @@ function formatDate(value) {
 
 async function getJson(path, fallback = null) {
   try {
-    const response = await fetch(path, { cache: 'no-store' });
+    const response = await fetch(apiUrl(path), { cache: 'no-store' });
     if (!response.ok) return fallback;
     return await response.json();
   } catch {
@@ -78,11 +100,215 @@ function renderNews(items) {
   );
 }
 
+/* ------------------------------ classement ------------------------------- */
+
+function liveBadge(sectionId, text, ok = true) {
+  const head = document.querySelector(`#${sectionId} .section-head`);
+  if (!head) return;
+  let badge = head.querySelector('.live-badge');
+  if (!badge) {
+    badge = create('span', 'live-badge');
+    head.append(badge);
+  }
+  badge.textContent = text;
+  badge.classList.toggle('off', !ok);
+}
+
+function initialsNode(name = '') {
+  const label = String(name).trim().slice(0, 2).toUpperCase() || '?';
+  let hash = 0;
+  for (const char of String(name)) hash = (hash * 31 + char.charCodeAt(0)) % 360;
+  const node = create('span', 'lb-avatar lb-initials', label);
+  node.style.background = `linear-gradient(160deg, hsl(${hash} 70% 55%), hsl(${(hash + 45) % 360} 70% 38%))`;
+  return node;
+}
+
+function avatarNode(entry) {
+  const wrap = create('span', 'lb-avatar-wrap');
+  const url = entry.avatar_url || entry.avatarUrl;
+
+  if (url) {
+    const image = create('img', 'lb-avatar');
+    image.src = url;
+    image.alt = entry.username || '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => image.replaceWith(initialsNode(entry.username)));
+    wrap.append(image);
+  } else {
+    wrap.append(initialsNode(entry.username));
+  }
+
+  if (entry.discordLinked) {
+    const badge = create('span', 'lb-discord', 'D');
+    badge.title = 'Connecté à Discord';
+    wrap.append(badge);
+  }
+  return wrap;
+}
+
+function renderLeaderboard(data) {
+  const list = el('leaderboard-list');
+  if (!list) return;
+  const entries = Array.isArray(data?.entries) ? data.entries : [];
+
+  if (!data) {
+    list.replaceChildren(
+      create(
+        'p',
+        'muted small',
+        IS_LOCAL
+          ? "Classement indisponible : le launcher BURN n'est pas ouvert sur ce PC."
+          : "Classement indisponible : ouvre le launcher BURN sur ce PC, ou ajoute ?api=https://ton-api à l'adresse du site.",
+      ),
+    );
+    liveBadge('leaderboard', 'HORS LIGNE', false);
+    return;
+  }
+
+  if (entries.length === 0) {
+    list.replaceChildren(create('p', 'muted small', 'Aucun joueur classé pour le moment.'));
+    liveBadge('leaderboard', 'EN DIRECT · 0 joueur');
+    return;
+  }
+
+  list.replaceChildren(
+    ...entries.map((entry) => {
+      const rank = Number(entry.rank) || 0;
+      const row = create('div', `lb-row${rank >= 1 && rank <= 3 ? ` top-${rank}` : ''}`);
+      row.append(create('span', 'lb-rank', rank ? `#${rank}` : '#?'));
+      row.append(avatarNode(entry));
+
+      const info = create('div', 'lb-info');
+      info.append(create('strong', '', entry.username || 'Joueur'));
+      info.append(
+        create(
+          'span',
+          'muted small',
+          `Niveau ${entry.level ?? 1} · ${formatDuration(entry.seconds)} · ${entry.sessions ?? 0} session(s)`,
+        ),
+      );
+      row.append(info);
+
+      row.append(
+        create('span', 'lb-credits', `${Number(entry.credits || 0).toLocaleString('fr-FR')} crédits`),
+      );
+      return row;
+    }),
+  );
+
+  const time = data.updatedAt
+    ? new Date(data.updatedAt).toLocaleTimeString('fr-FR')
+    : new Date().toLocaleTimeString('fr-FR');
+  liveBadge('leaderboard', `EN DIRECT · ${entries.length} joueur(s) · maj ${time}`);
+}
+
+/* -------------------------------- boutique -------------------------------- */
+
+const SECTION_LABELS = {
+  Daily: 'Boutique du jour',
+  BRDailyStorefront: 'Boutique du jour',
+  Featured: 'À la une',
+  BRWeeklyStorefront: 'À la une',
+  STWSpecialEventStorefront: 'Événement',
+  STWRotationalEventStorefront: 'Rotation',
+};
+
+function sectionLabel(name) {
+  return SECTION_LABELS[name] || name || 'Boutique';
+}
+
+function rarityClass(rarity) {
+  return `rarity-${String(rarity || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
+}
+
+function renderCatalog(data) {
+  const list = el('catalog-list');
+  if (!list) return;
+
+  const sections = Array.isArray(data?.sections) ? data.sections : [];
+  const seen = new Set();
+  const offers = sections
+    .flatMap((section) =>
+      (section.offers ?? []).map((offer) => ({ ...offer, sectionName: section.name })),
+    )
+    .filter((offer) => {
+      const key = offer.templateId || offer.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  if (offers.length === 0) {
+    list.replaceChildren(
+      create(
+        'p',
+        'muted small',
+        data === null || data?.connected === false
+          ? "Catalogue indisponible : le backend du launcher n'est pas joignable."
+          : 'Aucun objet dans le catalogue pour le moment.',
+      ),
+    );
+    liveBadge('store', 'HORS LIGNE', false);
+    return;
+  }
+
+  list.replaceChildren(
+    ...offers.slice(0, 180).map((offer, index) => {
+      const card = create('article', 'catalog-card');
+      card.style.animationDelay = `${Math.min(index, 20) * 20}ms`;
+
+      if (offer.image) {
+        const image = create('img', 'catalog-art');
+        image.src = offer.image;
+        image.alt = offer.name || '';
+        image.loading = 'lazy';
+        card.append(image);
+      } else {
+        card.append(create('div', 'catalog-art catalog-emoji', offer.icon || '🎁'));
+      }
+
+      const body = create('div', 'catalog-body');
+      body.append(create('strong', '', offer.name || offer.templateId));
+      body.append(create('span', 'muted small', sectionLabel(offer.sectionName || offer.section)));
+      const meta = create('div', 'catalog-meta');
+      if (offer.rarity) {
+        meta.append(create('span', `catalog-rarity ${rarityClass(offer.rarity)}`, offer.rarity));
+      }
+      meta.append(
+        create(
+          'span',
+          'catalog-price',
+          Number(offer.price) > 0 ? `${Number(offer.price).toLocaleString('fr-FR')} V-Bucks` : 'Gratuit',
+        ),
+      );
+      body.append(meta);
+      card.append(body);
+      return card;
+    }),
+  );
+
+  liveBadge(
+    'store',
+    `CATALOGUE · ${offers.length} objet(s) · maj ${new Date().toLocaleTimeString('fr-FR')}`,
+  );
+}
+
+async function loadCatalog() {
+  if (!el('catalog-list')) return;
+  renderCatalog(await getJson('/api/shop/catalog', null));
+}
+
 async function refresh() {
-  const [status, stats, news] = await Promise.all([
+  const [status, stats, news, leaderboard] = await Promise.all([
     getJson('/api/status'),
     getJson('/api/stats'),
     getJson('/api/news', []),
+    el('leaderboard-list') ? getJson('/api/leaderboard', null) : null,
   ]);
 
   const global = el('global');
@@ -117,7 +343,10 @@ async function refresh() {
 
   if (stats && el('online')) el('online').textContent = String(stats.online ?? 0);
   renderNews(news);
-  if (el('last-check')) el('last-check').textContent = `Dernière vérification : ${new Date().toLocaleTimeString('fr-FR')}`;
+  if (el('leaderboard-list')) renderLeaderboard(leaderboard);
+  if (el('last-check')) {
+    el('last-check').textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString('fr-FR')} · auto 15 s`;
+  }
 }
 
 /* --------------------------- connexion Discord --------------------------- */
@@ -151,4 +380,15 @@ if (el('device-info')) {
 }
 
 refresh();
-setInterval(refresh, REFRESH_MS);
+loadCatalog();
+setInterval(() => {
+  if (!document.hidden) refresh();
+}, REFRESH_MS);
+setInterval(() => {
+  if (!document.hidden) loadCatalog();
+}, CATALOG_REFRESH_MS);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  refresh();
+  loadCatalog();
+});
