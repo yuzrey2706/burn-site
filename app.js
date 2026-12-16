@@ -1,21 +1,23 @@
 /* Site BURN : lit les infos réelles du launcher (API locale). */
 
 const el = (id) => document.getElementById(id);
-const REFRESH_MS = 15000;
-const CATALOG_REFRESH_MS = 60000;
-const LAUNCHER_API = 'http://127.0.0.1:3000';
+const REFRESH_MS = 5000;
+const CATALOG_REFRESH_MS = 30000;
+const CLOUD_API = 'https://burn.burn-launcher.workers.dev';
 const DEVICE = new URLSearchParams(location.search).get('device');
 
 // En local, le site est servi par le launcher : /api suffit (même origine).
-// Sur Cloudflare Pages / GitHub Pages, on tente automatiquement le launcher
-// local (port 3000). Une API distante peut être forcée via ?api=https://... ou
-// window.BURN_API dans une balise <script> avant app.js.
+// Sur burn.burn-launcher.workers.dev, l'API Cloudflare est sur la même origine.
+// Sur GitHub Pages, on utilise l'API Cloudflare publique. Une API distante peut
+// être forcée via ?api=https://... ou window.BURN_API avant app.js.
 const API_BASE = (() => {
   const fromQuery = new URLSearchParams(location.search).get('api');
   const configured = fromQuery || window.BURN_API || '';
   if (configured) return String(configured).replace(/\/+$/, '');
-  if (['localhost', '127.0.0.1', '::1', ''].includes(location.hostname)) return '';
-  return LAUNCHER_API;
+  const host = location.hostname;
+  if (['localhost', '127.0.0.1', '::1', ''].includes(host)) return '';
+  if (host.endsWith('burn-launcher.workers.dev')) return '';
+  return CLOUD_API;
 })();
 
 const IS_LOCAL = API_BASE === '' || API_BASE.includes('127.0.0.1') || API_BASE.includes('localhost');
@@ -345,7 +347,7 @@ async function refresh() {
   renderNews(news);
   if (el('leaderboard-list')) renderLeaderboard(leaderboard);
   if (el('last-check')) {
-    el('last-check').textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString('fr-FR')} · auto 15 s`;
+    el('last-check').textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString('fr-FR')} · auto 5 s`;
   }
 }
 
