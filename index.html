@@ -43,12 +43,63 @@
         letter-spacing: 0.34em;
         opacity: 0.7;
       }
+
+      .download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 34px;
+        padding: 13px 26px;
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+        box-shadow:
+          0 10px 36px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        backdrop-filter: blur(18px) saturate(160%);
+        color: #fff;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      .download:hover {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12));
+        transform: translateY(-2px);
+      }
+
+      .download-version {
+        display: block;
+        margin-top: 12px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        opacity: 0.6;
+        text-align: center;
+        text-transform: uppercase;
+      }
     </style>
   </head>
   <body>
-    <h1>
-      Coming Soon
-      <small>BURN LAUNCHER</small>
-    </h1>
+    <div>
+      <h1>
+        Coming Soon
+        <small>BURN LAUNCHER</small>
+      </h1>
+      <div style="text-align: center">
+        <a
+          class="download"
+          href="https://github.com/yuzrey2706/burn-site/releases/download/v0.0.120/BURN-Setup-0.0.120.exe"
+        >
+          Download Launcher
+        </a>
+        <span class="download-version">Windows · version 0.0.120</span>
+      </div>
+    </div>
   </body>
 </html>
+
