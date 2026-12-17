@@ -16,7 +16,9 @@ const API_BASE = (() => {
   if (configured) return String(configured).replace(/\/+$/, '');
   const host = location.hostname;
   if (['localhost', '127.0.0.1', '::1', ''].includes(host)) return '';
-  if (host.endsWith('burn-launcher.workers.dev')) return '';
+  // Seul le domaine de l'API est en même origine. burn-site.* est le site
+  // statique : son /api n'existe pas, il doit appeler l'API Cloudflare.
+  if (host === 'burn.burn-launcher.workers.dev') return '';
   return CLOUD_API;
 })();
 
@@ -394,3 +396,65 @@ document.addEventListener('visibilitychange', () => {
   refresh();
   loadCatalog();
 });
+
+/* ------------------------- effets visuels 4K ------------------------- */
+(function effects() {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  // Apparition en fondu au défilement.
+  const targets = document.querySelectorAll(
+    '.pack-card, .cup-card, .news-card, .catalog-card, .service, .feature, .block',
+  );
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.animate(
+            [
+              { opacity: 0, transform: 'translateY(26px) scale(0.98)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 750, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)', fill: 'both' },
+          );
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08 },
+    );
+    targets.forEach((node) => observer.observe(node));
+  }
+
+  // Inclinaison 3D des cartes au survol.
+  for (const card of document.querySelectorAll('.pack-card, .cup-card, .news-card, .catalog-card')) {
+    card.classList.add('tilt');
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty('--ty', (x * 10).toFixed(2) + 'deg');
+      card.style.setProperty('--tx', (-y * 10).toFixed(2) + 'deg');
+      card.style.setProperty('--lift', '-4px');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--ty', '0deg');
+      card.style.setProperty('--tx', '0deg');
+      card.style.setProperty('--lift', '0px');
+    });
+  }
+
+  // Transition en fondu entre les pages.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || /^[a-z]+:/i.test(href) || link.target === '_blank') return;
+    if (!/\.html(\?|$)/.test(href)) return;
+    event.preventDefault();
+    document.body.classList.add('page-leaving');
+    setTimeout(() => {
+      window.location.href = href;
+    }, 220);
+  });
+})();
