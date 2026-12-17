@@ -1123,3 +1123,52 @@ main section:nth-child(4) { animation-delay: 0.24s; }
 .rarity-uncommon { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
 .rarity-marvel-series { color: #f87171; border-color: rgba(248, 113, 113, 0.45); }
 .rarity-dc-series, .rarity-gaming-legends-series { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+
+/* --------------------------- animations 4K --------------------------- */
+.top-nav a.donate {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-2, #9abcef));
+  color: #06121f;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+}
+
+@keyframes shineText {
+  to { background-position: 200% center; }
+}
+
+h1.display {
+  background-image: linear-gradient(100deg, #ffffff 20%, #9abcef 40%, #ffffff 60%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shineText 7s linear infinite;
+}
+
+.tilt {
+  transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(var(--lift, 0px));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 0.35s ease;
+}
+
+.tilt:hover {
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(154, 188, 239, 0.28);
+}
+
+body {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+body.page-leaving {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.995);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1.display { animation: none; color: inherit; background: none; -webkit-text-fill-color: currentColor; }
+  .tilt { transform: none !important; }
+  body { transition: none; }
+}
