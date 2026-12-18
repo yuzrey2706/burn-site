@@ -1,19 +1,19 @@
 @font-face {
   font-family: 'Anton';
-  src: url('fonts/Anton-Regular.ttf') format('truetype');
+  src: url('/fonts/Anton-Regular.ttf') format('truetype');
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Barlow';
-  src: url('fonts/BarlowCondensed-700.ttf') format('truetype');
+  src: url('/fonts/BarlowCondensed-700.ttf') format('truetype');
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Barlow';
-  src: url('fonts/BarlowCondensed-600.ttf') format('truetype');
+  src: url('/fonts/BarlowCondensed-600.ttf') format('truetype');
   font-weight: 600;
   font-display: swap;
 }
@@ -49,7 +49,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: url('bg/home-burn.jpg') center / cover no-repeat;
+  background: url('/bg/home-burn.jpg') center / cover no-repeat;
 }
 
 .bg::after {
@@ -706,7 +706,7 @@ main {
   content: '';
   position: absolute;
   inset: -26px;
-  background: url('bg/home-burn.jpg') center / cover no-repeat;
+  background: url('/bg/home-burn.jpg') center / cover no-repeat;
   filter: blur(7px) brightness(0.85);
 }
 
